@@ -231,7 +231,7 @@
     const total = totalBalance();
     document.getElementById('wallet-summary').innerHTML = `<div class="info-card"><small>Total saldo</small><strong>${money(total)}</strong></div><div class="info-card"><small>Jumlah dompet</small><strong>${state.wallets.length} dompet</strong></div><div class="info-card"><small>Transaksi bulan ini</small><strong>${monthTransactions().length} catatan</strong></div>`;
     document.getElementById('wallet-list').innerHTML = state.wallets.length
-      ? state.wallets.map((w) => `<div class="budget-row"><span class="wallet-symbol" style="background:${w.color};width:42px;height:42px">${w.icon}</span><div class="row-main"><h3>${esc(w.name)}</h3><p>${esc(w.type)} · ${state.transactions.filter((t) => t.walletId === w.id).length} transaksi tercatat</p></div><span class="row-amount">${money(w.balance)}</span><div class="row-actions"><button class="tiny-btn" data-edit-wallet="${w.id}">Edit nama</button><button class="tiny-btn" data-edit-balance="${w.id}">Edit</button></div></div>`).join('')
+      ? state.wallets.map((w) => `<div class="budget-row"><span class="wallet-symbol" style="background:${w.color};width:42px;height:42px">${w.icon}</span><div class="row-main"><h3>${esc(w.name)}</h3><p>${esc(w.type)} · ${state.transactions.filter((t) => t.walletId === w.id).length} transaksi tercatat</p></div><span class="row-amount">${money(w.balance)}</span><div class="row-actions"><button class="tiny-btn" data-edit-wallet="${w.id}">Edit nama</button><button class="tiny-btn" data-edit-balance="${w.id}">Edit</button><button class="tiny-btn" data-delete-wallet="${w.id}">Hapus</button></div></div>`).join('')
       : '<div class="empty"><b>Belum ada dompet</b>Tambahkan dompet pertamamu untuk mulai mencatat.</div>';
   }
 
@@ -542,6 +542,17 @@
     if (eb) {
       const w = wallet(eb.dataset.editBalance);
       if (w) walletBalanceModal(w);
+      return;
+    }
+    const dw = e.target.closest('[data-delete-wallet]');
+    if (dw) {
+      const w = wallet(dw.dataset.deleteWallet);
+      if (w && confirm(`Hapus dompet "${w.name}"? Saldo dompet ini akan ikut hilang dari total saldo.`)) {
+        state.wallets = state.wallets.filter((x) => x.id !== w.id);
+        save();
+        render();
+        toast('Dompet dihapus.');
+      }
       return;
     }
     const db = e.target.closest('[data-delete-budget]');
