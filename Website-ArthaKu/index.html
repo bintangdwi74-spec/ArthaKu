@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>ArthaKu — Keuangan Pribadi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M4 13.5 9.5 19 21 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-word">ArthaKu.</span>
+    </div>
+    <div class="workspace">
+      <span class="workspace-icon">◈</span>
+      <div><small>WORKSPACE</small><b>Keuangan pribadi</b></div>
+      <span class="chev">⌄</span>
+    </div>
+    <div class="nav-label">MENU UTAMA</div>
+    <nav class="nav" id="navigation">
+      <button class="nav-item active" data-page="overview" data-label="Ringkasan">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>
+        <span>Ringkasan</span>
+      </button>
+      <button class="nav-item" data-page="transactions" data-label="Transaksi">
+        <svg viewBox="0 0 24 24"><path d="M4 7h15m0 0-4-4m4 4-4 4M20 17H5m0 0 4-4m-4 4 4 4"/></svg>
+        <span>Transaksi</span>
+      </button>
+      <button class="nav-item" data-page="wallets" data-label="Dompet">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2.5"/><path d="M3 9h18M16 15h2M6 5V3h12"/></svg>
+        <span>Dompet</span>
+      </button>
+      <button class="nav-item" data-page="budgets" data-label="Anggaran">
+        <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 15l4-4 3 2 5-7"/><path d="M16 6h4v4"/></svg>
+        <span>Anggaran</span>
+      </button>
+      <button class="nav-item" data-page="goals" data-label="Tabungan">
+        <svg viewBox="0 0 24 24"><path d="M12 3v18m6-14H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>
+        <span>Tabungan</span>
+      </button>
+      <button class="nav-item" data-page="bills" data-label="Tagihan">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6m-6 4h6"/></svg>
+        <span>Tagihan</span>
+        <span class="nav-count" id="bill-count">2</span>
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="upgrade">
+        <span class="spark">✳</span>
+        <b>Kelola uang lebih cerdas</b>
+        <p>Semua progres finansialmu, dalam satu ruang.</p>
+        <button id="quick-budget">Buat anggaran</button>
+      </div>
+      <div class="profile">
+        <div class="avatar">N</div>
+        <div class="profile-copy"><b>Nadia Putri</b><small>Personal account</small></div>
+        <span class="dots">···</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">Workspace <span style="padding:0 7px;color:#c1c8c3">/</span><strong id="breadcrumb">Ringkasan</strong></div>
+      <div class="top-actions">
+        <button class="icon-btn" aria-label="Notifikasi">
+          <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg>
+          <i class="notify-dot"></i>
+        </button>
+        <button class="date-chip" id="header-date"></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="page-section active" id="page-overview">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow">FINANSIAL LEBIH TERATUR</div>
+            <h1>Ringkasan keuangan</h1>
+            <p>Pantau kondisi keuanganmu, satu langkah lebih baik setiap hari.</p>
+          </div>
+          <button class="btn btn-primary" data-action="transaction">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Tambah transaksi
+          </button>
+        </div>
+
+        <div class="overview-banner">
+          <div class="banner-left">
+            <div class="label">TOTAL SALDO SAAT INI</div>
+            <div class="banner-value" id="total-balance">Rp 0</div>
+            <div class="banner-meta">di semua dompet <span>· diperbarui hari ini</span></div>
+          </div>
+          <div class="banner-right">
+            <div class="banner-note">Ruang untuk tujuanmu<strong>Mulai dari hal kecil ✦</strong></div>
+            <button class="btn btn-light" data-page-link="wallets">Lihat dompet <span>↗</span></button>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-top">Pemasukan bulan ini <span class="metric-icon" style="background:#e8f4ed;color:#23865b"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></span></div>
+            <strong id="month-income">Rp 0</strong><span class="trend">↗ Pemasukan</span>
+          </div>
+          <div class="metric">
+            <div class="metric-top">Pengeluaran bulan ini <span class="metric-icon" style="background:#fff0ed;color:#d87569"><svg viewBox="0 0 24 24"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span></div>
+            <strong id="month-expense">Rp 0</strong><span class="trend down">Pengeluaran</span>
+          </div>
+          <div class="metric">
+            <div class="metric-top">Arus kas bersih <span class="metric-icon" style="background:#f1eefb;color:#7d69be"><svg viewBox="0 0 24 24"><path d="M4 16 9 11l4 4 7-8"/><path d="M15 7h5v5"/></svg></span></div>
+            <strong id="month-net">Rp 0</strong><span class="trend" id="net-caption">Bulan ini</span>
+          </div>
+        </div>
+
+        <div class="grid-main">
+          <article class="card">
+            <div class="card-head">
+              <div><h2 class="card-title">Arus kas</h2><div class="card-sub">Pemasukan dan pengeluaran bulanan</div></div>
+              <div class="chart-legend">
+                <span><i class="legend-dot" style="background:#187b55"></i>Pemasukan</span>
+                <span><i class="legend-dot" style="background:#cbe8d6"></i>Pengeluaran</span>
+              </div>
+            </div>
+            <div class="bars" id="cash-chart"></div>
+            <div class="month-labels" id="month-labels"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div><h2 class="card-title">Pengeluaran</h2><div class="card-sub">Distribusi berdasarkan kategori</div></div>
+              <button class="select-sm" disabled>Bulan ini ⌄</button>
+            </div>
+            <div class="category-layout">
+              <div class="donut" id="donut"><div class="donut-center"><strong id="donut-total">Rp 0</strong><span>total keluar</span></div></div>
+              <div class="category-list" id="category-list"></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="bottom-grid">
+          <article class="card">
+            <div class="section-top"><h2 class="section-title">Transaksi terbaru</h2><button class="link-btn" data-page-link="transactions">Lihat semua →</button></div>
+            <div class="table-wrap" id="recent-table"></div>
+          </article>
+          <article class="card">
+            <div class="section-top"><h2 class="section-title">Dompet saya</h2><button class="link-btn" data-page-link="wallets">Kelola →</button></div>
+            <div class="wallet-stack" id="wallet-preview"></div>
+            <div class="wallet-total"><span>Total saldo</span><b id="wallet-preview-total"></b></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page-section" id="page-transactions">
+        <div class="page-heading">
+          <div><div class="eyebrow">SEMUA CATATAN</div><h1>Transaksi</h1><p>Riwayat pemasukan dan pengeluaranmu.</p></div>
+          <button class="btn btn-primary" data-action="transaction"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Tambah transaksi</button>
+        </div>
+        <div class="metrics" id="transaction-summary"></div>
+        <div class="toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+            <input id="tx-search" placeholder="Cari transaksi atau catatan...">
+          </div>
+          <select class="filter-select" id="filter-month"><option value="all">Semua bulan</option></select>
+          <select class="filter-select" id="filter-wallet"><option value="all">Semua dompet</option></select>
+          <select class="filter-select" id="filter-category"><option value="all">Semua kategori</option></select>
+        </div>
+        <article class="card"><div class="table-wrap" id="transactions-table"></div></article>
+      </section>
+
+      <section class="page-section" id="page-wallets">
+        <div class="page-heading">
+          <div><div class="eyebrow">UANGMU, DI MANA SAJA</div><h1>Dompet</h1><p>Atur saldo tunai, rekening bank, dan e-wallet dalam satu tempat.</p></div>
+          <button class="btn btn-primary" data-action="wallet"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Tambah dompet</button>
+        </div>
+        <div class="page-cards" id="wallet-summary"></div>
+        <div class="section-top"><h2 class="section-title">Semua dompet</h2><button class="btn btn-light" data-action="transfer">⇄ Transfer saldo</button></div>
+        <div class="budget-list" id="wallet-list"></div>
+      </section>
+
+      <section class="page-section" id="page-budgets">
+        <div class="page-heading">
+          <div><div class="eyebrow">TETAP DI JALUR</div><h1>Anggaran</h1><p>Tentukan batas pengeluaran dan jaga rencana bulananmu.</p></div>
+          <button class="btn btn-primary" data-action="budget"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Buat anggaran</button>
+        </div>
+        <div class="page-cards" id="budget-summary"></div>
+        <div class="section-top"><h2 class="section-title">Anggaran bulan ini</h2></div>
+        <div class="budget-list" id="budget-list"></div>
+      </section>
+
+      <section class="page-section" id="page-goals">
+        <div class="page-heading">
+          <div><div class="eyebrow">SEDIKIT DEMI SEDIKIT</div><h1>Target tabungan</h1><p>Tujuan besar dimulai dari progres kecil yang konsisten.</p></div>
+          <button class="btn btn-primary" data-action="goal"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Tambah target</button>
+        </div>
+        <div class="page-cards" id="goal-summary"></div>
+        <div class="section-top"><h2 class="section-title">Perjalanan tabunganmu</h2></div>
+        <div class="goal-list" id="goal-list"></div>
+      </section>
+
+      <section class="page-section" id="page-bills">
+        <div class="page-heading">
+          <div><div class="eyebrow">JANGAN SAMPAI TERLEWAT</div><h1>Tagihan rutin</h1><p>Lihat tagihan bulanan dan tandai setelah kamu membayarnya.</p></div>
+          <button class="btn btn-primary" data-action="bill"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Tambah tagihan</button>
+        </div>
+        <div class="page-cards" id="bill-summary"></div>
+        <div class="section-top"><h2 class="section-title">Daftar tagihan</h2></div>
+        <div class="bill-list" id="bill-list"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <div><h2 id="modal-title"></h2><p id="modal-subtitle"></p></div>
+      <button class="close-btn" id="modal-close" aria-label="Tutup">×</button>
+    </div>
+    <form id="modal-form"></form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+</body>
+</html>
