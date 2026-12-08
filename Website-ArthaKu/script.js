@@ -1,5 +1,5 @@
 (() => {
-  const STORE_KEY = 'arthaku-finance-v1';
+  const STORE_KEY = 'ruang-finance-v1';
   const now = new Date();
   const iso = (d) => {
     const x = new Date(d);
@@ -231,7 +231,7 @@
     const total = totalBalance();
     document.getElementById('wallet-summary').innerHTML = `<div class="info-card"><small>Total saldo</small><strong>${money(total)}</strong></div><div class="info-card"><small>Jumlah dompet</small><strong>${state.wallets.length} dompet</strong></div><div class="info-card"><small>Transaksi bulan ini</small><strong>${monthTransactions().length} catatan</strong></div>`;
     document.getElementById('wallet-list').innerHTML = state.wallets.length
-      ? state.wallets.map((w) => `<div class="budget-row"><span class="wallet-symbol" style="background:${w.color};width:42px;height:42px">${w.icon}</span><div class="row-main"><h3>${esc(w.name)}</h3><p>${esc(w.type)} · ${state.transactions.filter((t) => t.walletId === w.id).length} transaksi tercatat</p></div><span class="row-amount">${money(w.balance)}</span><div class="row-actions"><button class="tiny-btn" data-edit-wallet="${w.id}">Edit nama</button></div></div>`).join('')
+      ? state.wallets.map((w) => `<div class="budget-row"><span class="wallet-symbol" style="background:${w.color};width:42px;height:42px">${w.icon}</span><div class="row-main"><h3>${esc(w.name)}</h3><p>${esc(w.type)} · ${state.transactions.filter((t) => t.walletId === w.id).length} transaksi tercatat</p></div><span class="row-amount">${money(w.balance)}</span><div class="row-actions"><button class="tiny-btn" data-edit-wallet="${w.id}">Edit nama</button><button class="tiny-btn" data-edit-balance="${w.id}">Edit</button></div></div>`).join('')
       : '<div class="empty"><b>Belum ada dompet</b>Tambahkan dompet pertamamu untuk mulai mencatat.</div>';
   }
 
@@ -369,6 +369,26 @@
         closeModal();
         render();
         toast('Dompet berhasil disimpan.');
+      }
+    );
+  }
+
+  function walletBalanceModal(w) {
+    openModal(
+      'Edit saldo dompet',
+      `Sesuaikan saldo untuk ${w.name}.`,
+      `<div class="field"><label for="wallet-balance">Saldo saat ini (Rp)</label><input id="wallet-balance" name="balance" type="number" min="0" step="1" value="${w.balance}" required></div><div class="modal-actions"><button type="button" class="btn btn-light" data-cancel>Batalkan</button><button class="btn btn-primary">Simpan saldo</button></div>`,
+      (d) => {
+        const nextBalance = Number(d.balance);
+        if (!Number.isFinite(nextBalance) || nextBalance < 0) {
+          toast('Masukkan nominal saldo yang valid.');
+          return;
+        }
+        w.balance = nextBalance;
+        save();
+        closeModal();
+        render();
+        toast('Saldo dompet berhasil diperbarui.');
       }
     );
   }
@@ -516,6 +536,12 @@
     if (ew) {
       const w = wallet(ew.dataset.editWallet);
       if (w) walletModal(w);
+      return;
+    }
+    const eb = e.target.closest('[data-edit-balance]');
+    if (eb) {
+      const w = wallet(eb.dataset.editBalance);
+      if (w) walletBalanceModal(w);
       return;
     }
     const db = e.target.closest('[data-delete-budget]');
