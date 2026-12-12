@@ -1,83 +1,244 @@
 (() => {
-  const STORE_KEY = 'ruang-finance-v1';
+  // =========================================================================
+  // KONFIGURASI SUPABASE (Ganti dengan Anon Key dari menu API Keys Supabase)
+  // =========================================================================
+  const SUPABASE_URL = 'https://iqtloprhpvugwmwxvgnx.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_3lyLCWbUzlyrqq0MEllrOA_JQRzgfat';
+
+  const isConfigured = !SUPABASE_URL.includes('GANTI-DENGAN') && !SUPABASE_ANON_KEY.includes('GANTI-DENGAN');
+  const sb = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
   const now = new Date();
   const iso = (d) => {
     const x = new Date(d);
     return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
   };
-  const atDay = (day, offset = 0) => {
-    const d = new Date(now.getFullYear(), now.getMonth() + offset, day);
-    return iso(d);
-  };
+  const atDay = (day, offset = 0) => iso(new Date(now.getFullYear(), now.getMonth() + offset, day));
 
-  const seed = {
+  // Template default untuk akun baru: 3 dompet bersaldo Rp 0, catatan kosong
+  const createDefaultState = () => ({
     wallets: [
-      { id: 'w-cash', name: 'Tunai', type: 'Tunai', balance: 1250000, icon: '◉', color: '#eff5df' },
-      { id: 'w-bank', name: 'Mobile Banking', type: 'Rekening bank', balance: 12450000, icon: '▤', color: '#e8f0fb' },
-      { id: 'w-ewallet', name: 'DANA', type: 'E-wallet', balance: 875000, icon: '◈', color: '#f5eafa' }
+      { id: 'w-cash', name: 'Tunai', type: 'Tunai', balance: 0, icon: '◉', color: '#eff5df' },
+      { id: 'w-bank', name: 'Mobile Banking', type: 'Rekening bank', balance: 0, icon: '▤', color: '#e8f0fb' },
+      { id: 'w-ewallet', name: 'DANA', type: 'E-wallet', balance: 0, icon: '◈', color: '#f5eafa' }
     ],
-    transactions: [
-      { id: 't1', type: 'expense', date: atDay(8), amount: 85000, category: 'Makanan', walletId: 'w-ewallet', note: 'Makan siang bersama tim' },
-      { id: 't2', type: 'income', date: atDay(7), amount: 12500000, category: 'Gaji', walletId: 'w-bank', note: 'Gaji bulanan' },
-      { id: 't3', type: 'expense', date: atDay(6), amount: 350000, category: 'Belanja', walletId: 'w-bank', note: 'Belanja kebutuhan rumah' },
-      { id: 't4', type: 'expense', date: atDay(5), amount: 45000, category: 'Transportasi', walletId: 'w-ewallet', note: 'Ojek online' },
-      { id: 't5', type: 'expense', date: atDay(4), amount: 275000, category: 'Tagihan', walletId: 'w-bank', note: 'Internet rumah' },
-      { id: 't6', type: 'expense', date: atDay(3), amount: 62000, category: 'Makanan', walletId: 'w-cash', note: 'Kopi & sarapan' },
-      { id: 't7', type: 'income', date: atDay(2), amount: 450000, category: 'Freelance', walletId: 'w-bank', note: 'Proyek desain' },
-      { id: 't8', type: 'expense', date: atDay(1), amount: 180000, category: 'Hiburan', walletId: 'w-ewallet', note: 'Nonton akhir pekan' },
-      { id: 't9', type: 'expense', date: atDay(26, -1), amount: 125000, category: 'Makanan', walletId: 'w-cash', note: 'Makan malam' }
-    ],
-    budgets: [
-      { id: 'b1', category: 'Makanan', limit: 1800000, icon: '🍜', color: '#f3b77f' },
-      { id: 'b2', category: 'Transportasi', limit: 700000, icon: '🚗', color: '#8ab8dc' },
-      { id: 'b3', category: 'Belanja', limit: 1200000, icon: '🛍️', color: '#c6a9dc' },
-      { id: 'b4', category: 'Hiburan', limit: 500000, icon: '🎬', color: '#e4a5a0' },
-      { id: 'b5', category: 'Tagihan', limit: 900000, icon: '📄', color: '#8dc7ad' }
-    ],
-    goals: [
-      { id: 'g1', name: 'Liburan ke Jepang', target: 25000000, saved: 8750000, due: atDay(1, 8), icon: '✈️' },
-      { id: 'g2', name: 'Dana darurat', target: 30000000, saved: 18000000, due: atDay(1, 12), icon: '🛟' },
-      { id: 'g3', name: 'Laptop baru', target: 18000000, saved: 6500000, due: atDay(1, 5), icon: '💻' }
-    ],
-    bills: [
-      { id: 'bill1', name: 'Internet rumah', amount: 275000, due: atDay(12), paid: false, category: 'Internet' },
-      { id: 'bill2', name: 'Listrik', amount: 380000, due: atDay(15), paid: false, category: 'Utilitas' },
-      { id: 'bill3', name: 'Spotify Premium', amount: 54990, due: atDay(5), paid: true, category: 'Langganan' },
-      { id: 'bill4', name: 'Asuransi kesehatan', amount: 450000, due: atDay(20), paid: true, category: 'Kesehatan' }
-    ]
-  };
+    transactions: [],
+    budgets: [],
+    goals: [],
+    bills: []
+  });
 
-  let state;
-  try {
-    const saved = localStorage.getItem(STORE_KEY);
-    state = saved ? { ...seed, ...JSON.parse(saved) } : seed;
-  } catch (error) {
-    console.error('Gagal memuat data Ruang:', error);
-    state = seed;
+  let state = createDefaultState();
+  let currentUser = null;
+  let isRegisterMode = false;
+
+  // ================= AUTH UI & LOGIC =================
+  const authScreen = document.getElementById('auth-screen');
+  const appShell = document.getElementById('app-shell');
+  const authForm = document.getElementById('auth-form');
+  const authTitle = document.getElementById('auth-title');
+  const authSubtitle = document.getElementById('auth-subtitle');
+  const nameGroup = document.getElementById('name-group');
+  const loginOptions = document.getElementById('login-options');
+  const authSubmitText = document.getElementById('auth-submit-text');
+  const authSwitchLabel = document.getElementById('auth-switch-label');
+  const authSwitchBtn = document.getElementById('auth-switch-btn');
+
+  function toggleAuthMode(forceRegister) {
+    isRegisterMode = typeof forceRegister === 'boolean' ? forceRegister : !isRegisterMode;
+    authTitle.textContent = isRegisterMode ? 'Buat Akun Baru' : 'Selamat Datang!';
+    authSubtitle.textContent = isRegisterMode
+      ? 'Daftar gratis untuk mulai mencatat keuanganmu di ArthaKu.'
+      : 'Silakan masuk ke akun Anda untuk melanjutkan.';
+    nameGroup.style.display = isRegisterMode ? 'block' : 'none';
+    document.getElementById('auth-name').required = isRegisterMode;
+    loginOptions.style.display = isRegisterMode ? 'none' : 'flex';
+    authSubmitText.textContent = isRegisterMode ? 'Daftar Sekarang' : 'Login';
+    authSwitchLabel.textContent = isRegisterMode ? 'Sudah punya akun?' : 'Belum punya akun?';
+    authSwitchBtn.textContent = isRegisterMode ? 'Masuk di sini' : 'Daftar sekarang';
   }
 
-  const save = () => {
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
-    } catch (error) {
-      console.error('Gagal menyimpan data Ruang:', error);
-      toast('Data gagal disimpan di browser.');
-    }
-  };
+  authSwitchBtn.addEventListener('click', () => toggleAuthMode());
 
-  let walletNamesMigrated = false;
-  state.wallets.forEach((w) => {
-    if (w.id === 'w-bank' && w.name === 'BCA') {
-      w.name = 'Mobile Banking';
-      walletNamesMigrated = true;
+  document.getElementById('toggle-password').addEventListener('click', () => {
+    const passInput = document.getElementById('auth-password');
+    passInput.type = passInput.type === 'password' ? 'text' : 'password';
+  });
+
+  document.getElementById('forgot-btn').addEventListener('click', async () => {
+    if (!sb) {
+      toast('Isi SUPABASE_ANON_KEY terlebih dahulu di file script.js.');
+      return;
     }
-    if (w.id === 'w-ewallet' && w.name === 'GoPay') {
-      w.name = 'DANA';
-      walletNamesMigrated = true;
+    const email = document.getElementById('auth-email').value.trim();
+    if (!email) {
+      toast('Masukkan email kamu terlebih dahulu di kolom email.');
+      document.getElementById('auth-email').focus();
+      return;
+    }
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + window.location.pathname
+    });
+    if (error) toast(error.message);
+    else toast('Link reset password telah dikirim ke email kamu.');
+  });
+
+  authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!sb) {
+      toast('Konfigurasi SUPABASE_ANON_KEY belum diisi di dalam file script.js.');
+      return;
+    }
+
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const fullName = document.getElementById('auth-name').value.trim();
+    const submitBtn = document.getElementById('auth-submit-btn');
+
+    submitBtn.disabled = true;
+    authSubmitText.textContent = isRegisterMode ? 'Mendaftarkan...' : 'Memproses...';
+
+    try {
+      if (isRegisterMode) {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName || email.split('@')[0] } }
+        });
+        if (error) throw error;
+        if (data.session) {
+          toast('Pendaftaran berhasil! Selamat datang di ArthaKu.');
+        } else {
+          toast('Pendaftaran berhasil! Cek email untuk konfirmasi, atau langsung login.');
+          toggleAuthMode(false);
+        }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        toast('Berhasil masuk ke ArthaKu.');
+      }
+    } catch (err) {
+      toast(err.message === 'Invalid login credentials' ? 'Email atau password salah.' : err.message);
+    } finally {
+      submitBtn.disabled = false;
+      authSubmitText.textContent = isRegisterMode ? 'Daftar Sekarang' : 'Login';
     }
   });
-  if (walletNamesMigrated) save();
 
+  document.getElementById('google-login-btn').addEventListener('click', async () => {
+    if (!sb) {
+      toast('Konfigurasi SUPABASE_ANON_KEY belum diisi di dalam file script.js.');
+      return;
+    }
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) toast('Gagal login Google: ' + error.message);
+  });
+
+  async function handleLogout() {
+    if (sb) await sb.auth.signOut();
+    currentUser = null;
+    state = createDefaultState();
+    appShell.classList.add('hidden');
+    authScreen.classList.remove('hidden');
+    toast('Kamu telah keluar dari akun.');
+  }
+
+  document.getElementById('logout-btn').addEventListener('click', handleLogout);
+  document.getElementById('mobile-logout-btn').addEventListener('click', handleLogout);
+
+  // ================= DATABASE CLOUD SYNC (SUPABASE) =================
+  const syncBadge = document.getElementById('sync-status');
+
+  async function loadUserFinanceData(user) {
+    syncBadge.textContent = '↻ Memuat...';
+    const { data, error } = await sb
+      .from('user_finance')
+      .select('data')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error memuat data:', error);
+      toast('Gagal mengambil data dari cloud.');
+      syncBadge.textContent = '⚠ Offline';
+      return;
+    }
+
+    if (data && data.data) {
+      const fresh = createDefaultState();
+      state = {
+        ...fresh,
+        ...data.data,
+        wallets: Array.isArray(data.data.wallets) ? data.data.wallets : fresh.wallets,
+        transactions: Array.isArray(data.data.transactions) ? data.data.transactions : [],
+        budgets: Array.isArray(data.data.budgets) ? data.data.budgets : [],
+        goals: Array.isArray(data.data.goals) ? data.data.goals : [],
+        bills: Array.isArray(data.data.bills) ? data.data.bills : []
+      };
+    } else {
+      state = createDefaultState();
+      await save();
+    }
+
+    syncBadge.textContent = '● Tersinkron';
+    render();
+  }
+
+  async function save() {
+    if (!sb || !currentUser) return;
+    syncBadge.textContent = '↻ Menyimpan...';
+    const { error } = await sb
+      .from('user_finance')
+      .upsert({
+        user_id: currentUser.id,
+        email: currentUser.email,
+        data: state,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+
+    if (error) {
+      console.error('Gagal menyimpan ke Supabase:', error);
+      syncBadge.textContent = '⚠ Gagal simpan';
+      toast('Gagal menyimpan data ke database.');
+    } else {
+      syncBadge.textContent = '● Tersinkron';
+    }
+  }
+
+  async function onAuthenticated(user) {
+    currentUser = user;
+    const displayName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Pengguna';
+    document.getElementById('user-display-name').textContent = displayName;
+    document.getElementById('user-display-email').textContent = user.email || '';
+    document.getElementById('user-avatar').textContent = displayName.charAt(0).toUpperCase();
+
+    authScreen.classList.add('hidden');
+    appShell.classList.remove('hidden');
+    await loadUserFinanceData(user);
+  }
+
+  if (sb) {
+    sb.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) onAuthenticated(session.user);
+    });
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        if (!currentUser || currentUser.id !== session.user.id) {
+          onAuthenticated(session.user);
+        }
+      } else {
+        currentUser = null;
+        appShell.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+      }
+    });
+  }
+
+  // ================= HELPER & RENDERING =================
   const money = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n || 0);
   const compact = (n) => {
     if (n >= 1000000) return `Rp ${(n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1).replace('.', ',')} jt`;
@@ -106,12 +267,12 @@
     el.textContent = message;
     el.classList.add('show');
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => el.classList.remove('show'), 2500);
+    toast.timer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
   function setPage(name) {
     document.querySelectorAll('.page-section').forEach((el) => el.classList.toggle('active', el.id === `page-${name}`));
-    document.querySelectorAll('.nav-item').forEach((el) => el.classList.toggle('active', el.dataset.page === name));
+    document.querySelectorAll('.nav-item, .m-nav-item').forEach((el) => el.classList.toggle('active', el.dataset.page === name));
     const active = document.querySelector(`.nav-item[data-page="${name}"]`);
     document.getElementById('breadcrumb').textContent = active ? active.querySelector('span').textContent : 'Ringkasan';
     render();
@@ -160,6 +321,12 @@
     document.getElementById('category-list').innerHTML = entries.length
       ? entries.slice(0, 4).map(([cat, val], i) => `<div class="category-row"><i class="cat-color" style="background:${palette[i % palette.length]}"></i><span>${esc(cat)}</span><b>${Math.round(val / out * 100)}%</b></div>`).join('')
       : '<div class="empty" style="padding:10px">Belum ada pengeluaran bulan ini</div>';
+
+    const unpaidCount = state.bills.filter((b) => !b.paid).length;
+    document.getElementById('bill-count').textContent = unpaidCount;
+    const mBadge = document.getElementById('m-bill-count');
+    mBadge.textContent = unpaidCount;
+    mBadge.style.display = unpaidCount > 0 ? 'grid' : 'none';
 
     renderCashChart();
   }
@@ -231,7 +398,7 @@
     const total = totalBalance();
     document.getElementById('wallet-summary').innerHTML = `<div class="info-card"><small>Total saldo</small><strong>${money(total)}</strong></div><div class="info-card"><small>Jumlah dompet</small><strong>${state.wallets.length} dompet</strong></div><div class="info-card"><small>Transaksi bulan ini</small><strong>${monthTransactions().length} catatan</strong></div>`;
     document.getElementById('wallet-list').innerHTML = state.wallets.length
-      ? state.wallets.map((w) => `<div class="budget-row"><span class="wallet-symbol" style="background:${w.color};width:42px;height:42px">${w.icon}</span><div class="row-main"><h3>${esc(w.name)}</h3><p>${esc(w.type)} · ${state.transactions.filter((t) => t.walletId === w.id).length} transaksi tercatat</p></div><span class="row-amount">${money(w.balance)}</span><div class="row-actions"><button class="tiny-btn" data-edit-wallet="${w.id}">Edit nama</button><button class="tiny-btn" data-edit-balance="${w.id}">Edit</button><button class="tiny-btn" data-delete-wallet="${w.id}">Hapus</button></div></div>`).join('')
+      ? state.wallets.map((w) => `<div class="budget-row"><span class="wallet-symbol" style="background:${w.color};width:42px;height:42px">${w.icon}</span><div class="row-main"><h3>${esc(w.name)}</h3><p>${esc(w.type)} · ${state.transactions.filter((t) => t.walletId === w.id).length} transaksi tercatat</p></div><span class="row-amount">${money(w.balance)}</span><div class="row-actions"><button class="tiny-btn" data-edit-wallet="${w.id}">Edit nama</button><button class="tiny-btn" data-edit-balance="${w.id}">Edit saldo</button><button class="tiny-btn" data-delete-wallet="${w.id}">Hapus</button></div></div>`).join('')
       : '<div class="empty"><b>Belum ada dompet</b>Tambahkan dompet pertamamu untuk mulai mencatat.</div>';
   }
 
@@ -243,7 +410,7 @@
       ? state.budgets.map((b) => {
           const used = expensesFor(b.category);
           const pct = Math.min(100, Math.round(used / b.limit * 100));
-          return `<div class="budget-row"><span class="wallet-symbol" style="background:${b.color || '#eef4ef'}">${b.icon || iconFor(b.category)}</span><div class="row-main"><h3>${esc(b.category)}</h3><div class="progress"><span style="width:${pct}%;background:${pct >= 100 ? '#dc786a' : b.color || '#24845e'}"></span></div><div class="progress-caption"><span>${money(used)} terpakai</span><span>${pct}%</span></div></div><span class="row-amount">${money(b.limit)}<small style="display:block;text-align:right;color:#9aa49e;font-weight:400;margin-top:4px">batas</small></span><div class="row-actions"><button class="tiny-btn" data-delete-budget="${b.id}">Hapus</button></div></div>`;
+          return `<div class="budget-row"><span class="wallet-symbol" style="background:${b.color || '#eef4ef'}">${b.icon || iconFor(b.category)}</span><div class="row-main"><h3>${esc(b.category)}</h3><div class="progress"><span style="width:${pct}%;background:${pct >= 100 ? '#dc786a' : b.color || '#24845e'}"></span></div><div class="progress-caption"><span>${money(used)} terpakai</span><span>${pct}%</span></div></div><span class="row-amount">${money(b.limit)} <small style="color:#9aa49e;font-weight:400">/ batas</small></span><div class="row-actions"><button class="tiny-btn" data-delete-budget="${b.id}">Hapus</button></div></div>`;
         }).join('')
       : '<div class="empty"><b>Belum ada anggaran</b>Buat batas kategori agar pengeluaran tetap terkontrol.</div>';
   }
@@ -263,13 +430,12 @@
   function renderBills() {
     const unpaid = state.bills.filter((b) => !b.paid);
     const dueTotal = unpaid.reduce((a, b) => a + b.amount, 0);
-    document.getElementById('bill-count').textContent = unpaid.length;
     document.getElementById('bill-summary').innerHTML = `<div class="info-card"><small>Belum dibayar</small><strong>${unpaid.length} tagihan</strong></div><div class="info-card"><small>Total perlu dibayar</small><strong>${money(dueTotal)}</strong></div><div class="info-card"><small>Sudah lunas</small><strong>${state.bills.filter((b) => b.paid).length} tagihan</strong></div>`;
     const sorted = state.bills.slice().sort((a, b) => a.due.localeCompare(b.due));
     document.getElementById('bill-list').innerHTML = sorted.length
       ? sorted.map((b) => {
           const overdue = !b.paid && b.due < iso(now);
-          return `<div class="bill-row"><span class="wallet-symbol" style="background:#f1f3ee">${b.category === 'Internet' ? '◉' : b.category === 'Utilitas' ? '⚡' : '▤'}</span><div class="row-main"><h3>${esc(b.name)}</h3><p>${esc(b.category)} · ${money(b.amount)}</p></div><div class="bill-due">Jatuh tempo<br><b>${dateLabel(b.due)}</b></div><span class="status ${b.paid ? '' : 'unpaid'} ${overdue ? 'overdue' : ''}">${b.paid ? 'Lunas' : overdue ? 'Terlambat' : 'Belum dibayar'}</span>${!b.paid ? `<button class="tiny-btn" data-pay-bill="${b.id}">Tandai lunas</button>` : ''}<button class="tiny-btn" data-delete-bill="${b.id}">Hapus</button></div>`;
+          return `<div class="bill-row"><span class="wallet-symbol" style="background:#f1f3ee">${b.category === 'Internet' ? '◉' : b.category === 'Utilitas' ? '⚡' : '▤'}</span><div class="row-main"><h3>${esc(b.name)}</h3><p>${esc(b.category)} · ${money(b.amount)}</p></div><div class="bill-due"><span>Jatuh tempo</span><b>${dateLabel(b.due)}</b></div><span class="status ${b.paid ? '' : 'unpaid'} ${overdue ? 'overdue' : ''}">${b.paid ? 'Lunas' : overdue ? 'Terlambat' : 'Belum dibayar'}</span><div class="row-actions">${!b.paid ? `<button class="tiny-btn" data-pay-bill="${b.id}">Tandai lunas</button>` : ''}<button class="tiny-btn" data-delete-bill="${b.id}">Hapus</button></div></div>`;
         }).join('')
       : '<div class="empty"><b>Tidak ada tagihan rutin</b>Tambahkan tagihan agar jadwal pembayaran selalu terpantau.</div>';
   }
@@ -284,6 +450,7 @@
     if (page === 'bills') renderBills();
   }
 
+  // ================= MODALS =================
   const backdrop = document.getElementById('modal-backdrop');
   const form = document.getElementById('modal-form');
 
@@ -488,7 +655,13 @@
     );
   }
 
+  // ================= EVENT LISTENERS =================
   document.getElementById('navigation').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-page]');
+    if (btn) setPage(btn.dataset.page);
+  });
+
+  document.getElementById('mobile-navigation').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-page]');
     if (btn) setPage(btn.dataset.page);
   });
